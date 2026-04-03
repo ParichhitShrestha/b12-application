@@ -1,0 +1,32 @@
+name: B12 Application Submission
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: 
+
+jobs:
+  submit-application:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Execute Application Script
+        env:
+          # Configuration Variable (Safe to expose in YAML)
+          B12_SUBMISSION_URL: "https://b12.io/apply/submission"
+          
+          # Secure Secrets (Pulled from GitHub Secrets UI)
+          APPLICANT_NAME: ${{ secrets.APPLICANT_NAME }}
+          APPLICANT_EMAIL: ${{ secrets.APPLICANT_EMAIL }}
+          RESUME_LINK: ${{ secrets.RESUME_LINK }}
+          B12_SIGNING_SECRET: ${{ secrets.B12_SIGNING_SECRET }}
+        run: python apply.py
